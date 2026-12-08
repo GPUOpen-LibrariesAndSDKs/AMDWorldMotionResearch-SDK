@@ -1,0 +1,144 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 21,
+    "patch": 0
+  },
+  "vendor": {
+    "amd.com/TetCageAPI/license": {
+      "copyright": "Copyright (c) 2026 Advanced Micro Devices, Inc.",
+      "spdx": "Zlib"
+    }
+  },
+  "configurePresets": [
+    {
+      "name": "ninja-debug",
+      "displayName": "Ninja - Debug CPU builders",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": true,
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/${presetName}",
+        "TETCAGE_BUILD_DXR_SAMPLES": false,
+        "TETCAGE_BUILD_VULKAN_SAMPLE": false,
+        "TETCAGE_ENABLE_BUILDER_D3D12": false
+      }
+    },
+    {
+      "name": "ninja-release",
+      "displayName": "Ninja - Release CPU builders",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": true,
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/${presetName}",
+        "TETCAGE_BUILD_DXR_SAMPLES": false,
+        "TETCAGE_BUILD_VULKAN_SAMPLE": false,
+        "TETCAGE_ENABLE_BUILDER_D3D12": false,
+        "TETCAGE_WARNINGS_AS_ERRORS": true
+      }
+    },
+    {
+      "name": "vs2022-cpu",
+      "displayName": "Visual Studio 2022 - CPU builders",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/${presetName}",
+        "TETCAGE_BUILD_DXR_SAMPLES": false,
+        "TETCAGE_BUILD_VULKAN_SAMPLE": false,
+        "TETCAGE_ENABLE_BUILDER_D3D12": false
+      }
+    },
+    {
+      "name": "vs2022-d3d12-dxr",
+      "displayName": "Visual Studio 2022 - D3D12, DXR, and Vulkan samples",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/out/build/${presetName}",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "cacheVariables": {
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/${presetName}",
+        "TETCAGE_BUILD_DXR_SAMPLES": true,
+        "TETCAGE_BUILD_VULKAN_SAMPLE": true,
+        "TETCAGE_ENABLE_BUILDER_D3D12": true,
+        "TETCAGE_WARNINGS_AS_ERRORS": true
+      }
+    },
+    {
+      "name": "vs2026-cpu",
+      "displayName": "Visual Studio 2026 - CPU builders (CMake 4.2+)",
+      "inherits": "vs2022-cpu",
+      "generator": "Visual Studio 18 2026"
+    },
+    {
+      "name": "vs2026-d3d12-dxr",
+      "displayName": "Visual Studio 2026 - D3D12, DXR, and Vulkan samples (CMake 4.2+)",
+      "inherits": "vs2022-d3d12-dxr",
+      "generator": "Visual Studio 18 2026"
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "ninja-debug",
+      "configurePreset": "ninja-debug"
+    },
+    {
+      "name": "ninja-release",
+      "configurePreset": "ninja-release"
+    },
+    {
+      "name": "vs2022-cpu-debug",
+      "configurePreset": "vs2022-cpu",
+      "configuration": "Debug"
+    },
+    {
+      "name": "vs2022-cpu-release",
+      "configurePreset": "vs2022-cpu",
+      "configuration": "Release"
+    },
+    {
+      "name": "vs2022-d3d12-dxr-debug",
+      "configurePreset": "vs2022-d3d12-dxr",
+      "configuration": "Debug"
+    },
+    {
+      "name": "vs2022-d3d12-dxr-release",
+      "configurePreset": "vs2022-d3d12-dxr",
+      "configuration": "Release"
+    },
+    {
+      "name": "vs2026-cpu-debug",
+      "configurePreset": "vs2026-cpu",
+      "configuration": "Debug"
+    },
+    {
+      "name": "vs2026-cpu-release",
+      "configurePreset": "vs2026-cpu",
+      "configuration": "Release"
+    },
+    {
+      "name": "vs2026-d3d12-dxr-debug",
+      "configurePreset": "vs2026-d3d12-dxr",
+      "configuration": "Debug"
+    },
+    {
+      "name": "vs2026-d3d12-dxr-release",
+      "configurePreset": "vs2026-d3d12-dxr",
+      "configuration": "Release"
+    }
+  ]
+}

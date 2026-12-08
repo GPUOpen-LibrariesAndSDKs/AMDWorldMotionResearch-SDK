@@ -1,0 +1,136 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Copyright (c) 2026 Advanced Micro Devices, Inc. -->
+<!-- SPDX-License-Identifier: Zlib -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{63879917-0E83-4690-886C-DBFFAB12DA94}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{08711178-A094-4FF7-A685-03478C1C947B}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx</Extensions>
+    </Filter>
+    <Filter Include="Shared API">
+      <UniqueIdentifier>{8EC52CD8-918D-4B56-8FA8-9457E0077C77}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Build Files">
+      <UniqueIdentifier>{BF2B8BE2-5CB7-4BC2-94C7-3C9782B1B41A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Documentation">
+      <UniqueIdentifier>{1252DEBD-7485-4CD0-B81B-C53799CCDD07}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ModelIO.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\CommandLine.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\GpuAssistD3D12.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\pch.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\include\TetCageAPI.h">
+      <Filter>Shared API</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\TetCageAPI_Base.h">
+      <Filter>Shared API</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\TetCageAPI_Keyframe.h">
+      <Filter>Shared API</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\TetCageAPI_Skinned.h">
+      <Filter>Shared API</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\TetCageAPI_D3D12.h">
+      <Filter>Shared API</Filter>
+    </ClInclude>
+    <ClInclude Include="..\include\TetCageAPI_OMM.h">
+      <Filter>Shared API</Filter>
+    </ClInclude>
+    <ClInclude Include="src\AutomaticSearchScoring.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ModelIO.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\CommandLine.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\GpuAssistD3D12.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\OutputDirectories.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\pch.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="CMakeLists.txt">
+      <Filter>Build Files</Filter>
+    </None>
+    <None Include="README.md">
+      <Filter>Documentation</Filter>
+    </None>
+    <None Include="SkinnedTetCageBuilder_User_Guide.pdf">
+      <Filter>Documentation</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Shared Utilities">
+      <UniqueIdentifier>{6F7CAB02-9750-4A3C-88DA-BF0FE687D126}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\utilities\Json.cpp">
+      <Filter>Shared Utilities</Filter>
+    </ClCompile>
+    <ClInclude Include="..\utilities\DxrUtilities.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\GltfAnimation.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\GltfData.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\Json.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\MeshBoundary.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\RendererMath.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\TetCageRuntimeDqs.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\SkinningBinding.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\SampleMath.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\StringUtilities.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\Win32Util.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\WindowUtilities.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

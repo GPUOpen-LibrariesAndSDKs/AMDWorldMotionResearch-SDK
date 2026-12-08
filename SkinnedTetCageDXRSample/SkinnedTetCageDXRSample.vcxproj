@@ -1,0 +1,188 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Copyright (c) 2026 Advanced Micro Devices, Inc. -->
+<!-- SPDX-License-Identifier: Zlib -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="DebugD3D12|x64">
+      <Configuration>DebugD3D12</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseD3D12|x64">
+      <Configuration>ReleaseD3D12</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{AE259857-321D-4B31-B56A-BAE4CE8F3501}</ProjectGuid>
+    <RootNamespace>SkinnedTetCageDXRSample</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugD3D12|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseD3D12|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" Condition="'$(Platform)'=='x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <TargetName>SkinnedTetCageDXRSample</TargetName>
+    <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)obj\$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
+    <LocalDebuggerCommandArguments>--cage generated/skinned/scene_uniform_7_tet_cage.obj --fragments generated/skinned/scene_uniform_7_fragments.obj --gltf scene.glb --animation-index 0</LocalDebuggerCommandArguments>
+    <LocalDebuggerWorkingDirectory>$(SolutionDir)</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/bigobj /utf-8 /Zc:__cplusplus %(AdditionalOptions)</AdditionalOptions>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;WIN32_LEAN_AND_MEAN;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;dxcompiler.lib;shell32.lib;Comctl32.lib;windowscodecs.lib;ole32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <PostBuildEvent>
+      <Message>Copy DXC runtime DLLs and runtime-compiled sample shaders.</Message>
+      <Command>copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxcompiler.dll" "$(TargetDir)"
+copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)"
+if not exist "$(TargetDir)SkinnedTetCageDXRSample\shaders" mkdir "$(TargetDir)SkinnedTetCageDXRSample\shaders"
+copy /Y "$(ProjectDir)shaders\Raytracing.hlsl" "$(TargetDir)SkinnedTetCageDXRSample\shaders\Raytracing.hlsl"
+copy /Y "$(ProjectDir)shaders\TetCageUpdate.hlsl" "$(TargetDir)SkinnedTetCageDXRSample\shaders\TetCageUpdate.hlsl"</Command>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug' Or '$(Configuration)'=='DebugD3D12'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release' Or '$(Configuration)'=='ReleaseD3D12'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="src\DxrRenderer.h" />
+    <ClInclude Include="src\SceneLoader.h" />
+    <ClInclude Include="src\StartupProgress.h" />
+    <ClInclude Include="src\SampleConfig.h" />
+    <ClInclude Include="src\MathUtil.h" />
+    <ClInclude Include="src\Win32Util.h" />
+    <ClInclude Include="src\GltfSkinning.h" />
+    <ClInclude Include="src\SampleApplication.h" />
+    <ClInclude Include="src\TetCageDqsObservedMetadata.h" />
+    <ClInclude Include="src\TetCageRuntimeDqs.h" />
+    <ClInclude Include="src\TetCageUpdateRuntimeContract.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\DxrRenderer.cpp" />
+    <ClCompile Include="src\SceneLoader.cpp" />
+    <ClCompile Include="src\SampleConfig.cpp" />
+    <ClCompile Include="src\GltfSkinning.cpp" />
+    <ClCompile Include="src\SampleApplication.cpp" />
+    <ClCompile Include="src\main.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\shaders\shared\TetCageBarycentric.hlsli" />
+    <None Include="..\shaders\shared\TetCageBoneMatrix.hlsli" />
+    <None Include="..\shaders\shared\TetCageBonePoint.hlsli" />
+    <None Include="..\shaders\shared\TetCageUpdateMath.hlsli" />
+    <None Include="shaders\Raytracing.hlsl" />
+    <None Include="shaders\TetCageUpdate.hlsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="CMakeLists.txt" />
+    <None Include="README.md" />
+    <None Include="SkinnedTetCageDXRSample_User_Guide.pdf" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- The Copy task retries transient locks when projects build in parallel. -->
+  <Target Name="CopyTetCageSharedHlsl" AfterTargets="Build">
+    <ItemGroup>
+      <TetCageSharedHlsl Include="$(ProjectDir)..\shaders\shared\TetCageBarycentric.hlsli" />
+      <TetCageSharedHlsl Include="$(ProjectDir)..\shaders\shared\TetCageBoneMatrix.hlsli" />
+      <TetCageSharedHlsl Include="$(ProjectDir)..\shaders\shared\TetCageBonePoint.hlsli" />
+      <TetCageSharedHlsl Include="$(ProjectDir)..\shaders\shared\TetCageUpdateMath.hlsli" />
+    </ItemGroup>
+    <Copy SourceFiles="@(TetCageSharedHlsl)" DestinationFolder="$(TargetDir)shaders\shared"
+          SkipUnchangedFiles="true" Retries="10" RetryDelayMilliseconds="100" />
+  </Target>
+  <ImportGroup Label="ExtensionTargets" />
+  <ItemGroup>
+    <ClCompile Include="..\utilities\Json.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\utilities\MeshBoundary.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\utilities\RendererMath.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\utilities\DxrUtilities.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClInclude Include="..\utilities\DxrUtilities.h" />
+    <ClInclude Include="..\utilities\GltfAnimation.h" />
+    <ClInclude Include="..\utilities\GltfData.h" />
+    <ClInclude Include="..\utilities\Json.h" />
+    <ClInclude Include="..\utilities\MeshBoundary.h" />
+    <ClInclude Include="..\utilities\RendererMath.h" />
+    <ClInclude Include="..\utilities\TetCageRuntimeDqs.h" />
+    <ClInclude Include="..\utilities\SkinningBinding.h" />
+    <ClInclude Include="..\utilities\SampleMath.h" />
+    <ClInclude Include="..\utilities\StringUtilities.h" />
+    <ClInclude Include="..\utilities\Win32Util.h" />
+    <ClInclude Include="..\utilities\WindowUtilities.h" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,151 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Copyright (c) 2026 Advanced Micro Devices, Inc. -->
+<!-- SPDX-License-Identifier: Zlib -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{90E1BDFA-7AD8-46C3-ABEF-DA0D6D19178E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{19679E59-CFE4-4628-8BD8-60388D17B927}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shaders">
+      <UniqueIdentifier>{50E17FCB-C744-4D9D-BA85-AC47FA1F907B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Build Files">
+      <UniqueIdentifier>{A9BFDE16-7FCE-4F13-ABAE-830D86C94A43}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Documentation">
+      <UniqueIdentifier>{5D0933B6-F2CE-4461-8C66-4E1136E6E6EE}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\DxrRenderer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SceneLoader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SampleConfig.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\GltfSkinning.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\SampleApplication.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\DxrRenderer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SceneLoader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\StartupProgress.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SampleConfig.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\MathUtil.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Win32Util.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\GltfSkinning.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\SampleApplication.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\TetCageDqsObservedMetadata.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\TetCageRuntimeDqs.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\TetCageUpdateRuntimeContract.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="shaders\Raytracing.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\TetCageUpdate.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="CMakeLists.txt">
+      <Filter>Build Files</Filter>
+    </None>
+    <None Include="README.md">
+      <Filter>Documentation</Filter>
+    </None>
+    <None Include="SkinnedTetCageDXRSample_User_Guide.pdf">
+      <Filter>Documentation</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Shared Utilities">
+      <UniqueIdentifier>{6F7CAB02-9750-4A3C-88DA-BF0FE687D126}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\utilities\Json.cpp">
+      <Filter>Shared Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\utilities\MeshBoundary.cpp">
+      <Filter>Shared Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\utilities\RendererMath.cpp">
+      <Filter>Shared Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\utilities\DxrUtilities.cpp">
+      <Filter>Shared Utilities</Filter>
+    </ClCompile>
+    <ClInclude Include="..\utilities\DxrUtilities.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\GltfAnimation.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\GltfData.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\Json.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\MeshBoundary.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\RendererMath.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\TetCageRuntimeDqs.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\SkinningBinding.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\SampleMath.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\StringUtilities.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\Win32Util.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\WindowUtilities.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

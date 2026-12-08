@@ -1,0 +1,12 @@
+// Copyright (c) 2026 Advanced Micro Devices, Inc.
+// SPDX-License-Identifier: Zlib
+
+#version 460
+#extension GL_EXT_ray_tracing : require
+#extension GL_EXT_nonuniform_qualifier : require
+#extension GL_GOOGLE_include_directive : require
+#include "TetCageShadow.glsl"
+
+layout(location = 1) rayPayloadInEXT ShadowRayPayload shadowPayload;
+#define TETCAGE_SHADOW_RAY 1
+#include "TetCageAnyHit.glsl"

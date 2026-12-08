@@ -1,0 +1,131 @@
+// Copyright (c) 2026 Advanced Micro Devices, Inc.
+// SPDX-License-Identifier: Zlib
+
+#version 460
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer CurrentCageBuffer
+{
+    vec4 currentCage[];
+};
+
+layout(std430, set = 0, binding = 1) readonly buffer TetBuffer
+{
+    uvec4 tets[];
+};
+
+struct InstanceSource
+{
+    uvec4 metadata; // tet index, BLAS address low/high, reserved
+    vec4 inverseReferenceRow0; // xyz inverse row, w signed determinant
+    vec4 inverseReferenceRow1;
+    vec4 inverseReferenceRow2;
+    vec4 referenceOrigin;
+};
+
+layout(std430, set = 0, binding = 2) readonly buffer InstanceSourceBuffer
+{
+    InstanceSource sources[];
+};
+
+// Exact 64-byte VkAccelerationStructureInstanceKHR layout on little-endian
+// Vulkan hosts. The two packed words correspond to the API's 24/8 bit fields.
+struct TlasInstance
+{
+    vec4 row0;
+    vec4 row1;
+    vec4 row2;
+    uint customIndexAndMask;
+    uint sbtOffsetAndFlags;
+    uint64_t accelerationStructureReference;
+};
+
+layout(std430, set = 0, binding = 3) writeonly buffer InstanceBuffer
+{
+    TlasInstance instances[];
+};
+
+layout(push_constant) uniform PushConstants
+{
+    uint instanceCount;
+} constants;
+
+void main()
+{
+    const uint instanceIndex = gl_GlobalInvocationID.x;
+    if (instanceIndex >= constants.instanceCount)
+        return;
+
+    const InstanceSource source = sources[instanceIndex];
+    const uint tetIndex = source.metadata.x;
+    const uvec4 tet = tets[tetIndex];
+    const vec3 a0 = currentCage[tet.x].xyz;
+    const vec3 a1 = currentCage[tet.y].xyz;
+    const vec3 a2 = currentCage[tet.z].xyz;
+    const vec3 a3 = currentCage[tet.w].xyz;
+    const vec3 c0 = a1 - a0;
+    const vec3 c1 = a2 - a0;
+    const vec3 c2 = a3 - a0;
+
+    const float animatedDeterminant = determinant(mat3(c0, c1, c2));
+    const float referenceDeterminant = source.inverseReferenceRow0.w;
+    const bool usable = !isnan(animatedDeterminant) &&
+        !isinf(animatedDeterminant) &&
+        abs(animatedDeterminant) >
+            max(abs(referenceDeterminant) * 1.0e-10, 1.0e-30);
+
+    const vec3 inverseColumn0 = vec3(
+        source.inverseReferenceRow0.x,
+        source.inverseReferenceRow1.x,
+        source.inverseReferenceRow2.x);
+    const vec3 inverseColumn1 = vec3(
+        source.inverseReferenceRow0.y,
+        source.inverseReferenceRow1.y,
+        source.inverseReferenceRow2.y);
+    const vec3 inverseColumn2 = vec3(
+        source.inverseReferenceRow0.z,
+        source.inverseReferenceRow1.z,
+        source.inverseReferenceRow2.z);
+    const vec3 animatedRow0 = vec3(c0.x, c1.x, c2.x);
+    const vec3 animatedRow1 = vec3(c0.y, c1.y, c2.y);
+    const vec3 animatedRow2 = vec3(c0.z, c1.z, c2.z);
+
+    TlasInstance instance;
+    const vec4 animatedTransformRow0 = vec4(
+        dot(animatedRow0, inverseColumn0),
+        dot(animatedRow0, inverseColumn1),
+        dot(animatedRow0, inverseColumn2),
+        a0.x);
+    const vec4 animatedTransformRow1 = vec4(
+        dot(animatedRow1, inverseColumn0),
+        dot(animatedRow1, inverseColumn1),
+        dot(animatedRow1, inverseColumn2),
+        a0.y);
+    const vec4 animatedTransformRow2 = vec4(
+        dot(animatedRow2, inverseColumn0),
+        dot(animatedRow2, inverseColumn1),
+        dot(animatedRow2, inverseColumn2),
+        a0.z);
+    instance.row0 = usable
+        ? animatedTransformRow0
+        : vec4(1.0, 0.0, 0.0, source.referenceOrigin.x);
+    instance.row1 = usable
+        ? animatedTransformRow1
+        : vec4(0.0, 1.0, 0.0, source.referenceOrigin.y);
+    instance.row2 = usable
+        ? animatedTransformRow2
+        : vec4(0.0, 0.0, 1.0, source.referenceOrigin.z);
+    const uint mask = usable ? 0xffu : 0u;
+    instance.customIndexAndMask =
+        (tetIndex & 0x00ffffffu) | (mask << 24u);
+    // Record offset zero. Flags 0x3 disable triangle facing culling and declare
+    // the builder's counter-clockwise fragment winding without reacting to a
+    // negative affine determinant.
+    instance.sbtOffsetAndFlags = 0x3u << 24u;
+    instance.accelerationStructureReference =
+        uint64_t(source.metadata.y) |
+        (uint64_t(source.metadata.z) << 32u);
+    instances[instanceIndex] = instance;
+}

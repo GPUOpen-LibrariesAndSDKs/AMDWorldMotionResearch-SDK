@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Advanced Micro Devices, Inc.
+# SPDX-License-Identifier: Zlib
+
+interface:
+  display_name: "Tet Cage Engine Integrator"
+  short_description: "Integrate TetCageAPI and renderer techniques"
+  brand_color: "#5B6EE1"
+  default_prompt: "Use $tet-cage-engine-integrator to integrate the current TetCageAPI or adapt its bundled renderer techniques into my C++ project."

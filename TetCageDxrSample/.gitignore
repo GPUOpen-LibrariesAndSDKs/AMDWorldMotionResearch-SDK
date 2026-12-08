@@ -1,0 +1,12 @@
+.vs/
+bin/
+obj/
+x64/
+Debug/
+Release/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+tet_cage_output/
+output/

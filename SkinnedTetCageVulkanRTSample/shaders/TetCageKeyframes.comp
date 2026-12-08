@@ -1,0 +1,52 @@
+// Copyright (c) 2026 Advanced Micro Devices, Inc.
+// SPDX-License-Identifier: Zlib
+
+#version 460
+
+// Matching-topology cage frames are flattened frame-major and uploaded once.
+// A single dispatch produces the current and last-presented cages so the TLAS
+// update and motion-history consumers observe the same interpolation contract.
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer KeyframeBuffer
+{
+    vec4 keyframes[];
+};
+
+layout(std430, set = 0, binding = 1) writeonly buffer CurrentCageBuffer
+{
+    vec4 currentCage[];
+};
+
+layout(std430, set = 0, binding = 2) writeonly buffer PreviousCageBuffer
+{
+    vec4 previousCage[];
+};
+
+layout(push_constant) uniform PushConstants
+{
+    uint vertexCount;
+    uint currentFrame0;
+    uint currentFrame1;
+    float currentAlpha;
+    uint previousFrame0;
+    uint previousFrame1;
+    float previousAlpha;
+    uint pad0;
+} constants;
+
+void main()
+{
+    const uint vertex = gl_GlobalInvocationID.x;
+    if (vertex >= constants.vertexCount)
+        return;
+
+    const uint current0 = constants.currentFrame0 * constants.vertexCount + vertex;
+    const uint current1 = constants.currentFrame1 * constants.vertexCount + vertex;
+    const uint previous0 = constants.previousFrame0 * constants.vertexCount + vertex;
+    const uint previous1 = constants.previousFrame1 * constants.vertexCount + vertex;
+    currentCage[vertex] = mix(
+        keyframes[current0], keyframes[current1], constants.currentAlpha);
+    previousCage[vertex] = mix(
+        keyframes[previous0], keyframes[previous1], constants.previousAlpha);
+}

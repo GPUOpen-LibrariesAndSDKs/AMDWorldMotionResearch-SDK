@@ -1,0 +1,321 @@
+// Copyright (c) 2026 Advanced Micro Devices, Inc.
+// SPDX-License-Identifier: Zlib
+
+// Current/previous cage deformation for the Vulkan port. Buffer elements use
+// 16-byte records so the host layout is unambiguous under std430.
+
+#version 460
+
+layout(local_size_x = 64, local_size_y = 1, local_size_z = 1) in;
+
+struct InfluenceRange
+{
+    uint offset;
+    uint count;
+    uint referenceBone;
+    uint pad0;
+};
+
+struct InfluenceItem
+{
+    uint boneID;
+    float weight;
+    uint pad0;
+    uint pad1;
+};
+
+layout(set = 0, binding = 0, std430) readonly buffer RestVertices
+{
+    vec4 values[];
+} restVertices;
+
+layout(set = 0, binding = 1, std430) readonly buffer InfluenceRanges
+{
+    InfluenceRange values[];
+} influenceRanges;
+
+layout(set = 0, binding = 2, std430) readonly buffer Influences
+{
+    InfluenceItem values[];
+} influences;
+
+layout(set = 0, binding = 3, std430) readonly buffer CurrentBones
+{
+    mat4 values[];
+} currentBones;
+
+layout(set = 0, binding = 4, std430) readonly buffer PreviousBones
+{
+    mat4 values[];
+} previousBones;
+
+layout(set = 0, binding = 5, std430) writeonly buffer CurrentCage
+{
+    vec4 values[];
+} currentCage;
+
+layout(set = 0, binding = 6, std430) writeonly buffer PreviousCage
+{
+    vec4 values[];
+} previousCage;
+
+layout(push_constant) uniform PushConstants
+{
+    uint vertexCount;
+    uint boneCount;
+    uint skinningModel;
+    float minimumDqRealNorm;
+} constants;
+
+const uint SkinningModelDqs = 1u;
+const uint SkinningModelDqsScale = 2u;
+const float RigidityTolerance = 1.0e-3;
+
+bool finiteFloat(float value)
+{
+    return !isnan(value) && !isinf(value);
+}
+
+bool finiteVec4(vec4 value)
+{
+    return all(not(isnan(value))) && all(not(isinf(value)));
+}
+
+vec4 quatMultiply(vec4 a, vec4 b)
+{
+    return vec4(
+        a.w * b.xyz + b.w * a.xyz + cross(a.xyz, b.xyz),
+        a.w * b.w - dot(a.xyz, b.xyz));
+}
+
+vec4 quatConjugate(vec4 value)
+{
+    return vec4(-value.xyz, value.w);
+}
+
+vec4 rotationQuaternion(mat4 matrix)
+{
+    float r00 = matrix[0].x;
+    float r01 = matrix[1].x;
+    float r02 = matrix[2].x;
+    float r10 = matrix[0].y;
+    float r11 = matrix[1].y;
+    float r12 = matrix[2].y;
+    float r20 = matrix[0].z;
+    float r21 = matrix[1].z;
+    float r22 = matrix[2].z;
+
+    vec4 result;
+    float trace = r00 + r11 + r22;
+    if (trace > 0.0)
+    {
+        float scale = sqrt(max(trace + 1.0, 0.0)) * 2.0;
+        result = vec4(
+            (r21 - r12) / scale,
+            (r02 - r20) / scale,
+            (r10 - r01) / scale,
+            0.25 * scale);
+    }
+    else if (r00 > r11 && r00 > r22)
+    {
+        float scale = sqrt(max(1.0 + r00 - r11 - r22, 0.0)) * 2.0;
+        result = vec4(
+            0.25 * scale,
+            (r01 + r10) / scale,
+            (r02 + r20) / scale,
+            (r21 - r12) / scale);
+    }
+    else if (r11 > r22)
+    {
+        float scale = sqrt(max(1.0 + r11 - r00 - r22, 0.0)) * 2.0;
+        result = vec4(
+            (r01 + r10) / scale,
+            0.25 * scale,
+            (r12 + r21) / scale,
+            (r02 - r20) / scale);
+    }
+    else
+    {
+        float scale = sqrt(max(1.0 + r22 - r00 - r11, 0.0)) * 2.0;
+        result = vec4(
+            (r02 + r20) / scale,
+            (r12 + r21) / scale,
+            0.25 * scale,
+            (r10 - r01) / scale);
+    }
+    float lengthValue = length(result);
+    return lengthValue > 1.0e-20
+        ? result / lengthValue : vec4(0.0, 0.0, 0.0, 1.0);
+}
+
+bool boneDualQuaternion(mat4 matrix, out vec4 realPart, out vec4 dualPart, out float uniformScale)
+{
+    realPart = vec4(0.0);
+    dualPart = vec4(0.0);
+    uniformScale = 1.0;
+    if (constants.skinningModel == SkinningModelDqsScale)
+    {
+        float det = dot(matrix[0].xyz, cross(matrix[1].xyz, matrix[2].xyz));
+        if (!finiteFloat(det) || det <= 1.0e-36) return false;
+        uniformScale = pow(det, 1.0 / 3.0);
+        matrix[0].xyz /= uniformScale;
+        matrix[1].xyz /= uniformScale;
+        matrix[2].xyz /= uniformScale;
+    }
+    vec3 c0 = matrix[0].xyz;
+    vec3 c1 = matrix[1].xyz;
+    vec3 c2 = matrix[2].xyz;
+    float determinant = dot(c0, cross(c1, c2));
+    float rotationError = max(
+        max(abs(length(c0) - 1.0), abs(length(c1) - 1.0)),
+        max(
+            max(abs(length(c2) - 1.0), abs(dot(c0, c1))),
+            max(max(abs(dot(c0, c2)), abs(dot(c1, c2))),
+                abs(determinant - 1.0) / 3.0)));
+    float affineError = max(
+        max(abs(matrix[0].w), abs(matrix[1].w)),
+        max(abs(matrix[2].w), abs(matrix[3].w - 1.0)));
+    float rigidityError = max(rotationError, affineError);
+    if (!finiteVec4(matrix[0]) || !finiteVec4(matrix[1]) ||
+        !finiteVec4(matrix[2]) || !finiteVec4(matrix[3]) ||
+        !finiteFloat(rigidityError) || rigidityError > RigidityTolerance)
+    {
+        return false;
+    }
+
+    realPart = rotationQuaternion(matrix);
+    vec4 translation = vec4(matrix[3].xyz, 0.0);
+    dualPart = 0.5 * quatMultiply(translation, realPart);
+    return finiteVec4(realPart) && finiteVec4(dualPart);
+}
+
+bool blendedDualQuaternion(
+    InfluenceRange range,
+    bool previous,
+    out vec4 realPart,
+    out vec4 dualPart,
+    out float uniformScale)
+{
+    realPart = vec4(0.0);
+    dualPart = vec4(0.0);
+    uniformScale = 1.0;
+    if (range.count == 0u || range.referenceBone >= constants.boneCount)
+        return false;
+
+    vec4 referenceReal;
+    vec4 referenceDual;
+    float referenceScale;
+    mat4 referenceMatrix = previous
+        ? previousBones.values[range.referenceBone]
+        : currentBones.values[range.referenceBone];
+    if (!boneDualQuaternion(referenceMatrix, referenceReal, referenceDual, referenceScale))
+        return false;
+
+    float weightSum = 0.0;
+    float scaleSum = 0.0;
+    for (uint influenceIndex = 0u;
+         influenceIndex < range.count;
+         ++influenceIndex)
+    {
+        InfluenceItem item =
+            influences.values[range.offset + influenceIndex];
+        if (!finiteFloat(item.weight) || item.weight < 0.0 ||
+            item.boneID >= constants.boneCount)
+        {
+            return false;
+        }
+        if (item.weight == 0.0)
+            continue;
+
+        mat4 bone = previous
+            ? previousBones.values[item.boneID]
+            : currentBones.values[item.boneID];
+        vec4 candidateReal;
+        vec4 candidateDual;
+        float candidateScale;
+        if (!boneDualQuaternion(bone, candidateReal, candidateDual, candidateScale))
+            return false;
+        float signValue = dot(candidateReal, referenceReal) < 0.0
+            ? -1.0 : 1.0;
+        realPart += item.weight * signValue * candidateReal;
+        dualPart += item.weight * signValue * candidateDual;
+        weightSum += item.weight;
+        scaleSum += item.weight * candidateScale;
+    }
+
+    float realLength = length(realPart);
+    float relativeLength = realLength / max(abs(weightSum), 1.0e-20);
+    float threshold = max(constants.minimumDqRealNorm, 1.0e-8);
+    if (!finiteFloat(realLength) || relativeLength < threshold)
+        return false;
+
+    uniformScale = scaleSum / weightSum;
+    realPart /= realLength;
+    dualPart /= realLength;
+    dualPart -= realPart * dot(realPart, dualPart);
+    return finiteVec4(realPart) && finiteVec4(dualPart);
+}
+
+vec3 invalidPosition()
+{
+    float quietNaN = uintBitsToFloat(0x7fc00000u);
+    return vec3(quietNaN);
+}
+
+vec3 skinDqs(vec3 point, InfluenceRange range, bool previous)
+{
+    vec4 realPart;
+    vec4 dualPart;
+    float uniformScale;
+    if (!blendedDualQuaternion(
+            range, previous, realPart, dualPart, uniformScale))
+    {
+        return invalidPosition();
+    }
+    vec4 rotated = quatMultiply(
+        quatMultiply(realPart, vec4(point * uniformScale, 0.0)),
+        quatConjugate(realPart));
+    vec3 translation = 2.0 * quatMultiply(
+        dualPart, quatConjugate(realPart)).xyz;
+    return rotated.xyz + translation;
+}
+
+vec3 skinLbs(vec3 point, InfluenceRange range, bool previous)
+{
+    vec3 result = vec3(0.0);
+    float usedWeight = 0.0;
+    for (uint influenceIndex = 0u;
+         influenceIndex < range.count;
+         ++influenceIndex)
+    {
+        InfluenceItem item =
+            influences.values[range.offset + influenceIndex];
+        if (item.weight <= 0.0 || item.boneID >= constants.boneCount)
+            continue;
+        mat4 bone = previous
+            ? previousBones.values[item.boneID]
+            : currentBones.values[item.boneID];
+        result += (bone * vec4(point, 1.0)).xyz * item.weight;
+        usedWeight += item.weight;
+    }
+    return usedWeight > 1.0e-20 ? result / usedWeight : point;
+}
+
+void main()
+{
+    uint vertexIndex = gl_GlobalInvocationID.x;
+    if (vertexIndex >= constants.vertexCount)
+        return;
+
+    vec3 rest = restVertices.values[vertexIndex].xyz;
+    InfluenceRange range = influenceRanges.values[vertexIndex];
+    bool useDqs = (constants.skinningModel == SkinningModelDqs || constants.skinningModel == SkinningModelDqsScale);
+    vec3 current = useDqs
+        ? skinDqs(rest, range, false)
+        : skinLbs(rest, range, false);
+    vec3 previous = useDqs
+        ? skinDqs(rest, range, true)
+        : skinLbs(rest, range, true);
+    currentCage.values[vertexIndex] = vec4(current, 1.0);
+    previousCage.values[vertexIndex] = vec4(previous, 1.0);
+}

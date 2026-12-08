@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Advanced Micro Devices, Inc. -->
+<!-- SPDX-License-Identifier: Zlib -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{CD25DE14-A470-4674-95D2-AEF22AEB6CF7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{C6D24F07-CC43-40DF-A26B-CE7214E6F33E}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shared Asset Loader\Source Files">
+      <UniqueIdentifier>{9A35C71B-7504-4EB7-B217-7A5F1EE9911B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shared Asset Loader\Header Files">
+      <UniqueIdentifier>{51951307-C001-4C83-A0AA-E0E619466D19}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shaders">
+      <UniqueIdentifier>{1D6F02AA-2D92-4438-8B45-D9D9DCC9C0DE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Build Files">
+      <UniqueIdentifier>{2A7D2395-C782-46B4-A78B-6D15AA89A7EC}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Documentation">
+      <UniqueIdentifier>{AEB4C414-A653-4386-BBFD-A248F92DE098}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\main.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\VulkanPlatform.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\VulkanTetDeformation.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\VulkanTetRayTracing.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\VulkanSampleApplication.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\VulkanSampleConfig.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="src\VulkanSdkProbe.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="..\SkinnedTetCageDXRSample\src\GltfSkinning.cpp"><Filter>Shared Asset Loader\Source Files</Filter></ClCompile>
+    <ClCompile Include="..\SkinnedTetCageDXRSample\src\SceneLoader.cpp"><Filter>Shared Asset Loader\Source Files</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\VulkanSampleDiagnostics.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanSampleCamera.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanSampleCameraInput.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanSampleGui.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanPlatform.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanShadowContract.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanNormalMapContract.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanTetDeformation.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanTetRayTracing.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanSampleApplication.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanSampleConfig.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="src\VulkanSdkProbe.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="..\SkinnedTetCageDXRSample\src\GltfSkinning.h"><Filter>Shared Asset Loader\Header Files</Filter></ClInclude>
+    <ClInclude Include="..\SkinnedTetCageDXRSample\src\MathUtil.h"><Filter>Shared Asset Loader\Header Files</Filter></ClInclude>
+    <ClInclude Include="..\SkinnedTetCageDXRSample\src\SceneLoader.h"><Filter>Shared Asset Loader\Header Files</Filter></ClInclude>
+    <ClInclude Include="..\SkinnedTetCageDXRSample\src\StartupProgress.h"><Filter>Shared Asset Loader\Header Files</Filter></ClInclude>
+    <ClInclude Include="..\SkinnedTetCageDXRSample\src\TetCageDqsObservedMetadata.h"><Filter>Shared Asset Loader\Header Files</Filter></ClInclude>
+    <ClInclude Include="..\SkinnedTetCageDXRSample\src\TetCageRuntimeDqs.h"><Filter>Shared Asset Loader\Header Files</Filter></ClInclude>
+    <ClInclude Include="..\SkinnedTetCageDXRSample\src\TetCageUpdateRuntimeContract.h"><Filter>Shared Asset Loader\Header Files</Filter></ClInclude>
+    <ClInclude Include="..\SkinnedTetCageDXRSample\src\Win32Util.h"><Filter>Shared Asset Loader\Header Files</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="shaders\TetCageSkin.comp"><Filter>Shaders</Filter></CustomBuild>
+    <CustomBuild Include="shaders\TetCageKeyframes.comp"><Filter>Shaders</Filter></CustomBuild>
+    <CustomBuild Include="shaders\TetCageInstances.comp"><Filter>Shaders</Filter></CustomBuild>
+    <CustomBuild Include="shaders\TetCageRaygen.rgen"><Filter>Shaders</Filter></CustomBuild>
+    <CustomBuild Include="shaders\TetCageMiss.rmiss"><Filter>Shaders</Filter></CustomBuild>
+    <CustomBuild Include="shaders\TetCageClosestHit.rchit"><Filter>Shaders</Filter></CustomBuild>
+    <CustomBuild Include="shaders\TetCageAnyHit.rahit"><Filter>Shaders</Filter></CustomBuild>
+    <CustomBuild Include="shaders\TetCageShadowMiss.rmiss"><Filter>Shaders</Filter></CustomBuild>
+    <CustomBuild Include="shaders\TetCageShadowAnyHit.rahit"><Filter>Shaders</Filter></CustomBuild>
+    <None Include="shaders\TetCageAnyHit.glsl"><Filter>Shaders</Filter></None>
+    <None Include="shaders\TetCageShadow.glsl"><Filter>Shaders</Filter></None>
+    <None Include="CMakeLists.txt"><Filter>Build Files</Filter></None>
+    <None Include="README.md"><Filter>Documentation</Filter></None>
+    <None Include="SkinnedTetCageVulkanRTSample_User_Guide.pdf"><Filter>Documentation</Filter></None>
+    <None Include="shaders\README.md"><Filter>Shaders</Filter></None>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Shared Utilities">
+      <UniqueIdentifier>{6F7CAB02-9750-4A3C-88DA-BF0FE687D126}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\utilities\Json.cpp">
+      <Filter>Shared Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\utilities\MeshBoundary.cpp">
+      <Filter>Shared Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\utilities\RendererMath.cpp">
+      <Filter>Shared Utilities</Filter>
+    </ClCompile>
+    <ClCompile Include="..\utilities\StringUtilities.cpp">
+      <Filter>Shared Utilities</Filter>
+    </ClCompile>
+    <ClInclude Include="..\utilities\DxrUtilities.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\GltfAnimation.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\GltfData.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\Json.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\MeshBoundary.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\RendererMath.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\TetCageRuntimeDqs.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\SkinningBinding.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\SampleMath.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\StringUtilities.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\Win32Util.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+    <ClInclude Include="..\utilities\WindowUtilities.h">
+      <Filter>Shared Utilities</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
